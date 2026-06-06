@@ -1,0 +1,456 @@
+{% from "uandes_macros.html" import topbar, banner, pgn %}
+{% set A = "assets/img/uandes" %}
+{% set cursos = programa.cursos %}
+{% set desc = programa.presentacion.descripcion %}
+{% set dirigido = programa.presentacion.dirigido_a %}
+{% set portada_img = (portada.imagen.archivo if portada.imagen else none) %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>{{ programa.nombre }} | Uandes Online</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400;1,9..40,500&display=swap');
+
+@page { size: letter; margin: 0; }
+*{ margin:0; padding:0; box-sizing:border-box; }
+:root{ --red:#AF001E; --red-d:#75001F; --navy:#1D222C; --off:#F3F3F3; --text:#222; }
+body{ font-family:'DM Sans',sans-serif; color:var(--text); }
+
+.page{ width:216mm; height:279mm; background:#fff; position:relative; overflow:hidden; display:flex; flex-direction:column; page-break-after:always; }
+.page:last-child{ page-break-after:auto; }
+.fill{ flex:1 1 auto; min-height:0; }
+.photo{ background:#dfe5ea center/cover no-repeat; }
+.photo-img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+/* Topbar (logos reales) */
+.topbar{ display:flex; justify-content:space-between; align-items:center; padding:18px 40px; flex:0 0 auto; }
+.tb-wm{ height:20px; width:auto; }
+.tb-logo{ height:42px; width:auto; }
+
+/* Número de página */
+body{ counter-reset:pg 0; }
+.page{ counter-increment:pg; }
+.pgn{ position:absolute; bottom:0; right:0; background:var(--red); color:#fff; font-size:12px; font-weight:500; padding:6px 12px; z-index:20; }
+.pgn::after{ content:counter(pg); }
+
+/* Texto */
+p{ font-size:12.5px; line-height:1.65; margin-bottom:11px; color:#333; }
+p:last-child{ margin-bottom:0; }
+h2{ font-size:25px; font-weight:700; line-height:1.15; margin-bottom:16px; color:var(--navy); letter-spacing:-.3px; }
+h3{ font-size:17px; font-weight:700; line-height:1.2; margin-bottom:12px; color:var(--navy); }
+.justify p{ text-align:justify; }
+.cols2{ display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+.section{ padding:34px 40px; flex:0 0 auto; }
+
+/* Banner con patrón real a la derecha */
+.banner{ position:relative; background:var(--red); min-height:120px; display:flex; align-items:center; padding:30px 40px; overflow:hidden; flex:0 0 auto; }
+.banner-pat{ position:absolute; right:0; top:0; bottom:0; width:50%; background-size:cover; background-position:center; }
+.banner::after{ content:""; position:absolute; left:42%; top:0; bottom:0; width:12%; background:linear-gradient(90deg,var(--red),rgba(175,0,30,0)); z-index:1; }
+.banner-content{ position:relative; z-index:2; }
+.banner h2{ color:#fff; font-size:26px; line-height:1.15; margin:0; }
+.banner p{ color:rgba(255,255,255,.92); margin-top:8px; max-width:54%; font-size:12.5px; }
+
+/* Caja de título */
+.titlebox{ border-radius:8px; padding:26px 28px; }
+.titlebox-navy{ background:var(--navy); } .titlebox-red{ background:var(--red); }
+.titlebox h2{ color:#fff; margin:0; }
+
+/* Split contenido + foto */
+.split{ display:grid; grid-template-columns:1fr 1fr; flex:1 1 auto; min-height:0; }
+.split .pad{ padding:34px 40px; display:flex; flex-direction:column; }
+
+/* Cards rojas sólidas */
+.redcards{ display:grid; gap:14px; }
+.redcards-2{ grid-template-columns:1fr 1fr; }
+.redcard{ background:var(--red); color:#fff; border-radius:8px; padding:20px 22px; }
+.redcard h3{ color:#fff; font-size:15px; margin-bottom:8px; }
+.redcard p{ color:rgba(255,255,255,.9); font-size:12px; line-height:1.5; margin:0; }
+.reason{ background:var(--red); color:#fff; border-radius:8px; padding:15px 18px; font-size:12.5px; line-height:1.55; }
+.reason b{ font-weight:700; }
+
+/* Tarjetas de unidad (dos tonos) */
+.units-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px; }
+.unit-card{ display:flex; flex-direction:column; }
+.unit-head{ background:var(--red-d); color:#fff; font-style:italic; font-size:12px; padding:9px 14px; }
+.unit-body{ background:var(--red); color:#fff; padding:13px 14px; flex:1; }
+.unit-body h4{ font-size:13px; font-weight:700; margin-bottom:7px; line-height:1.25; }
+.unit-body p{ color:rgba(255,255,255,.9); font-size:11px; line-height:1.45; margin:0; }
+
+/* Plan / metodología */
+.diag{ background:var(--off); border-radius:8px; padding:22px 24px; margin-top:18px; }
+.diag-header{ background:var(--red); color:#fff; text-align:center; padding:10px; border-radius:5px; font-size:14px; font-weight:700; margin-bottom:16px; }
+.diag-grid{ display:grid; grid-template-columns:90px 1fr 120px 110px; gap:10px; align-items:center; margin-bottom:9px; }
+.diag-curso{ background:var(--red-d); color:#fff; padding:9px; border-radius:4px; font-size:11.5px; font-weight:600; text-align:center; }
+.diag-box{ background:#fff; border:1px solid var(--red); color:var(--text); padding:9px; border-radius:4px; font-size:11px; text-align:center; }
+
+/* Requisitos / SENCE */
+.req-list{ list-style:none; display:flex; flex-direction:column; gap:10px; }
+.req-list li{ display:flex; gap:9px; font-size:12.5px; line-height:1.55; color:#333; }
+.req-list li::before{ content:"•"; color:var(--red); font-weight:900; font-size:15px; }
+.note{ background:var(--off); border-left:3px solid var(--red); padding:12px 15px; border-radius:0 4px 4px 0; font-size:11px; color:#555; line-height:1.55; font-style:italic; margin-top:14px; }
+.sence-tbl{ width:100%; border-collapse:collapse; margin-top:12px; }
+.sence-tbl td{ padding:11px 13px; font-size:12px; border:1px solid #ddd; }
+.sence-tbl tr:nth-child(even) td{ background:var(--off); }
+
+/* Info general */
+.info-grid{ display:grid; grid-template-columns:auto 1fr; gap:0 30px; }
+.info-key{ font-size:13px; font-weight:700; color:var(--navy); padding-bottom:18px; }
+.info-val{ font-size:13px; color:#444; line-height:1.6; padding-bottom:18px; }
+.info-price{ font-size:34px; font-weight:700; color:var(--red); line-height:1; }
+
+/* Certificado */
+.cert-wrap{ background:var(--navy); flex:1 1 auto; display:flex; align-items:center; justify-content:center; padding:40px; }
+.cert-wrap img{ width:88%; max-height:100%; object-fit:contain; box-shadow:0 12px 44px rgba(0,0,0,.45); }
+
+/* Directora */
+.dir-pane{ padding:40px; display:flex; flex-direction:column; justify-content:center; }
+.dir-pane .quote{ font-style:italic; color:#444; border-top:2px solid var(--red); margin-top:18px; padding-top:16px; font-size:12.5px; line-height:1.6; }
+.dir-name{ margin-top:12px; font-weight:700; color:var(--red); font-size:13.5px; }
+.dir-role{ font-size:11.5px; color:#777; }
+
+/* Contacto */
+.contact-item{ display:flex; align-items:center; gap:14px; margin-bottom:14px; font-size:14px; color:var(--text); font-weight:500; }
+.c-icon{ width:34px; height:34px; background:var(--red); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.c-icon img{ width:18px; height:18px; }
+.acred{ border:1px solid #e2e2e2; border-radius:6px; padding:14px 16px; margin-top:20px; display:flex; gap:12px; align-items:center; }
+.acred img{ height:46px; }
+.acred-nivel{ color:var(--red); font-weight:700; font-size:12px; }
+
+/* Docentes */
+.doc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.doc-card{ border:1px solid #e4e4e4; border-radius:8px; padding:16px; display:flex; gap:14px; }
+.doc-foto{ width:60px; height:60px; border-radius:50%; background:#dfe5ea; flex-shrink:0; object-fit:cover; }
+.doc-card h4{ font-size:13.5px; color:var(--navy); margin-bottom:2px; }
+.doc-rol{ font-size:11.5px; color:var(--red); font-weight:600; margin-bottom:6px; }
+.doc-card p{ font-size:11.5px; color:#666; line-height:1.45; margin:0; }
+
+/* Portada / contraportada */
+.cover-pat{ height:40%; position:relative; flex:0 0 auto; background-size:cover; background-position:center; }
+.cover-title{ position:absolute; bottom:30px; left:40px; z-index:2; color:#fff; font-size:30px; font-weight:700; line-height:1.15; }
+.backcover{ position:relative; flex:1 1 auto; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; }
+.backcover img{ width:60%; max-width:420px; position:relative; z-index:2; }
+</style>
+</head>
+<body>
+
+{# ═══ 1 · PORTADA ═══ #}
+<div class="page">
+  {{ topbar() }}
+  <div class="cover-pat" style="background-image:url('{{ A }}/patron-geometrico.jpeg');">
+    <div class="cover-title">{{ programa.nombre | nbsp }}</div>
+  </div>
+  {% if portada_img %}<div class="fill"><img class="photo-img" src="{{ portada_img }}" alt=""></div>{% else %}<div class="fill photo"></div>{% endif %}
+</div>
+
+{# ═══ 2 · DIRECTORA ═══ #}
+<div class="page">
+  {{ topbar() }}
+  <div class="split">
+    {% if institucional.directora.foto and institucional.directora.foto.archivo %}
+    <div><img class="photo-img" src="{{ institucional.directora.foto.archivo }}" alt=""></div>
+    {% else %}<div class="photo"></div>{% endif %}
+    <div class="dir-pane">
+      <p>El mundo cambia constantemente. Nuevas tecnologías y nuevas formas de crear valor transforman cómo vivimos y trabajamos. Mantenerse actualizado permite comprender mejor los cambios y continuar desarrollándose en un entorno que evoluciona permanentemente.</p>
+      <p>En Uandes Online diseñamos diplomados de actualización para personas que quieren seguir aprendiendo y fortalecer conocimientos relevantes, desde una formación sólida, flexible y compatible con la vida laboral, manteniendo el sello académico de la Universidad de los Andes.</p>
+      <div class="quote">"{{ institucional.directora.palabras or 'Te invitamos a descubrir lo que hemos preparado para ti. Cada diplomado es una oportunidad para seguir aprendiendo y abrir nuevas perspectivas.' }}"</div>
+      <div class="dir-name">{{ institucional.directora.nombre or 'Yazmin Carvajal Riquelme' }}</div>
+      <div class="dir-role">{{ institucional.directora.cargo or 'Directora de Desarrollo Uandes Online' }}</div>
+    </div>
+  </div>
+  {{ pgn() }}
+</div>
+
+{# ═══ 3 · UANDES ═══ #}
+<div class="page">
+  {{ topbar() }}
+  <div class="photo" style="height:240px;flex:0 0 auto;background-image:url('{{ A }}/piramide.jpg');"></div>
+  <div class="section fill">
+    <div class="cols2 justify">
+      <div>
+        <p>La Universidad de los Andes (UANDES), fundada en 1989 en Santiago de Chile, es una institución de educación superior con una sólida trayectoria académica, con 10 facultades en distintas áreas del conocimiento.</p>
+        <p>Actualmente cuenta con más de 9.000 estudiantes de pregrado, más de 2.400 de postgrado y más de 16.000 de educación continua, con una comunidad de más de 1.600 docentes.</p>
+      </div>
+      <div>
+        <p>UANDES está acreditada por 6 años en nivel de Excelencia por la Comisión Nacional de Acreditación (CNA), en todas las áreas institucionales.</p>
+        <p>Desde 2019 forma parte del CRUCH y avanza en la acreditación internacional AACSB para escuelas de negocios.</p>
+      </div>
+    </div>
+  </div>
+  {{ pgn() }}
+</div>
+
+{# ═══ 4 · POR QUÉ ONLINE ═══ #}
+<div class="page">
+  {{ topbar() }}
+  <div class="section fill">
+    <div class="titlebox titlebox-navy" style="margin-bottom:22px;"><h2>¿Por qué Estudiar un Programa Asincrónico en Uandes Online?</h2></div>
+    <div class="redcards redcards-2">
+      <div class="redcard"><h3>Respaldo Uandes</h3><p>Acceso a programas respaldados por una universidad acreditada, con sólida trayectoria académica y reconocimiento institucional.</p></div>
+      <div class="redcard"><h3>Flexibilidad para compatibilizar estudio, trabajo y vida personal</h3><p>La metodología online asincrónica permite organizar el aprendizaje según tus tiempos, compatibilizándolo con las exigencias laborales y personales.</p></div>
+      <div class="redcard"><h3>Actualización de conocimientos</h3><p>Programas diseñados para incorporar tendencias y herramientas relevantes para enfrentar desafíos actuales en negocios, gestión y desarrollo profesional.</p></div>
+      <div class="redcard"><h3>Docentes con experiencia académica y profesional</h3><p>Cursos desarrollados por docentes con trayectoria académica y experiencia profesional en sus disciplinas.</p></div>
+      <div class="redcard"><h3>Metodología diseñada para el aprendizaje autónomo</h3><p>Contenidos estructurados y una metodología pensada para facilitar el estudio autónomo, flexible y organizado.</p></div>
+      <div class="redcard"><h3>Certificación Uandes</h3><p>Al aprobar el programa, los estudiantes obtienen una certificación emitida por la Universidad de los Andes.</p></div>
+    </div>
+  </div>
+  {{ pgn() }}
+</div>
+
+{# ═══ 5 · POR QUÉ ESTE DIPLOMADO ═══ #}
+<div class="page">
+  {{ topbar() }}
+  <div class="split">
+    <div class="pad">
+      <h2 style="font-size:27px;margin-bottom:18px;">¿Por qué Estudiar este Diplomado?</h2>
+      <div class="redcards">
+        {% for r in programa.por_que_estudiar %}<div class="reason"><b>{{ loop.index }}.</b> &nbsp;{{ r | nbsp }}</div>{% endfor %}
+      </div>
+    </div>
+    {% if portada_img %}<div><img class="photo-img" src="{{ portada_img }}" alt=""></div>{% else %}<div class="photo"></div>{% endif %}
+  </div>
+  {{ pgn() }}
+</div>
+
+{# ═══ 6 · DESCRIPCIÓN ═══ #}
+<div class="page">
+  {{ topbar() }}
+  {{ banner(programa.nombre | nbsp) }}
+  <div class="section">
+    <h2>Descripción del programa</h2>
+    <div class="cols2 justify">
+      <div>{% for p in desc[:(desc|length + 1)//2] %}<p>{{ p | nbsp }}</p>{% endfor %}</div>
+      <div>{% for p in desc[(desc|length + 1)//2:] %}<p>{{ p | nbsp }}</p>{% endfor %}</div>
+    </div>
+  </div>
+  <div style="padding:0 40px 18px;">
+    <h2>Resultados de Aprendizaje</h2>
+    <p style="font-size:13px;font-weight:500;margin-bottom:10px;">Al finalizar este diplomado, los estudiantes serán capaces de:</p>
+    <p style="text-align:justify;">{{ programa.presentacion.resultado_aprendizaje | nbsp }}</p>
+  </div>
+  <div style="padding:0 40px 34px;">
+    <h2>Dirigido a</h2>
+    <div class="cols2 justify">
+      <div>{% for p in dirigido[:(dirigido|length + 1)//2] %}<p>{{ p }}</p>{% endfor %}</div>
+      <div>{% for p in dirigido[(dirigido|length + 1)//2:] %}<p>{{ p }}</p>{% endfor %}</div>
+    </div>
+  </div>
+  {{ pgn() }}
+</div>
+
+{# ═══ 7 · PLAN DE ESTUDIO ═══ #}
+<div class="page">
+  {{ topbar() }}
+  <div class="split">
+    <div class="pad">
+      <h2 style="font-size:27px;margin-bottom:4px;">Plan de estudio</h2>
+      <p style="font-size:12px;color:#888;margin-bottom:18px;">Revisa la malla curricular del diplomado</p>
+      <div class="redcards">
+        {% for c in cursos %}<div class="redcard"><h3>{{ c.nombre | nbsp }}</h3><p>{{ c.bajada_plan_estudio | nbsp }}</p></div>{% endfor %}
+      </div>
+    </div>
+    {% if portada_img %}<div><img class="photo-img" src="{{ portada_img }}" alt=""></div>{% else %}<div class="photo"></div>{% endif %}
+  </div>
+  {{ pgn() }}
+</div>
+
+{# ═══ 8 · METODOLOGÍA ═══ #}
+<div class="page">
+  {{ topbar() }}
+  {{ banner("Metodología de estudio: Diplomado y Componentes del curso") }}
+  <div class="section fill">
+    <h2 style="font-size:27px;">Estudia a tu ritmo desde cualquier lugar</h2>
+    <div class="cols2 justify">
+      <p>Con nuestra metodología online estudias a tu propio ritmo y desde cualquier lugar. El programa se compone de cursos organizados en unidades online asincrónicas en CANVAS, con videoclases, infografías, material descargable y actividades, accesibles 24/7.</p>
+      <p>Cada curso contempla una clase online sincrónica intermedia y una instancia de cierre. <strong>Acompañamiento permanente:</strong> contarás con el equipo de servicio al estudiante y un tutor académico durante todo el diplomado.</p>
+    </div>
+    <div class="diag">
+      <div class="diag-header">{{ programa.nombre | nbsp }}</div>
+      {% for c in cursos %}
+      <div class="diag-grid">
+        <div class="diag-curso">Curso {{ loop.index }}</div>
+        <div class="diag-box">{{ c.unidades | length }} Unidades</div>
+        <div class="diag-box">Clase Intermedia</div>
+        <div class="diag-box">Clase Final</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {{ pgn() }}
+</div>
+
+{# ═══ 9 · SIEMPRE ACOMPAÑADO ═══ #}
+<div class="page">
+  {{ topbar() }}
+  {{ banner("Siempre Acompañado: un equipo disponible para guiar tu aprendizaje") }}
+  <div class="section">
+    <div class="cols2 justify">
+      <p>Durante el programa contarás con el apoyo del equipo de servicio al estudiante, que mantendrá contacto permanente contigo para acompañarte, orientar tu avance y apoyarte durante el desarrollo del diplomado.</p>
+      <p>Además, contarás con el apoyo del tutor académico del programa, quien podrá resolver consultas sobre contenidos, aclarar dudas y acompañarte en tu aprendizaje a lo largo del diplomado.</p>
+    </div>
+  </div>
+  <div class="fill photo" style="background-image:url('{{ A }}/secciones/acompanado.jpg');"></div>
+  {{ pgn() }}
+</div>
+
+{# ═══ 10 · CERTIFICADO ═══ #}
+<div class="page">
+  {{ topbar() }}
+  {{ banner("Certificado de Aprobación del Diplomado", "Quienes aprueben el plan de estudios reciben la certificación de la Universidad de los Andes, en formato digital con firma electrónica.") }}
+  <div class="cert-wrap"><img src="{{ A }}/certificado-mockup.png" alt="Certificado"></div>
+  {{ pgn() }}
+</div>
+
+{# ═══ CURSOS (intro + unidades) ═══ #}
+{% for c in cursos %}
+<div class="page">
+  {{ topbar() }}
+  {{ banner("Curso: " + (c.nombre | nbsp)) }}
+  <div class="section">
+    <div class="cols2 justify">
+      {% set cd = c.descripcion %}
+      <div>{% for p in cd[:(cd|length + 1)//2] %}<p>{{ p | nbsp }}</p>{% endfor %}</div>
+      <div>{% for p in cd[(cd|length + 1)//2:] %}<p>{{ p | nbsp }}</p>{% endfor %}</div>
+    </div>
+  </div>
+  {% if c.imagen and c.imagen.archivo %}<div class="fill"><img class="photo-img" src="{{ c.imagen.archivo }}" alt=""></div>{% else %}<div class="fill photo"></div>{% endif %}
+  {{ pgn() }}
+</div>
+
+<div class="page">
+  {{ topbar() }}
+  {{ banner("Curso: " + (c.nombre | nbsp)) }}
+  <div class="section fill">
+    <h2>Resultados de Aprendizaje</h2>
+    <p style="margin-bottom:20px;text-align:justify;">{{ c.resultado_aprendizaje | nbsp }}</p>
+    <h2>Unidades</h2>
+    <div class="units-grid">
+      {% for u in c.unidades %}
+      <div class="unit-card">
+        <div class="unit-head">Unidad {{ u.orden }}</div>
+        <div class="unit-body"><h4>{{ u.nombre | nbsp }}</h4><p>{{ u.bajada | nbsp }}</p></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {{ pgn() }}
+</div>
+{% endfor %}
+
+{# ═══ DOCENTES (variante) ═══ #}
+{% if meta.incluye_docentes and docentes %}
+<div class="page">
+  {{ topbar() }}
+  {{ banner("Cuerpo Docente") }}
+  <div class="section fill">
+    <div class="doc-grid">
+      {% for d in docentes %}
+      <div class="doc-card">
+        {% if d.foto and d.foto.archivo %}<img class="doc-foto" src="{{ d.foto.archivo }}" alt="">{% else %}<div class="doc-foto"></div>{% endif %}
+        <div><h4>{{ d.nombre }}</h4>{% if d.titulo %}<div class="doc-rol">{{ d.titulo }}</div>{% endif %}{% if d.bio %}<p>{{ d.bio }}</p>{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {{ pgn() }}
+</div>
+{% endif %}
+
+{# ═══ REQUISITOS ═══ #}
+<div class="page">
+  {{ topbar() }}
+  <div class="split">
+    <div class="pad">
+      <div class="titlebox titlebox-red" style="margin-bottom:22px;"><h2 style="font-size:22px;">Requisitos de Postulación</h2></div>
+      <h3>Documentos</h3>
+      <ul class="req-list">
+        <li>Titulados y licenciados, técnicos y egresados de carreras de al menos 5 semestres de estudio.</li>
+        <li>Cédula de identidad vigente o pasaporte (para titulados fuera de Chile).</li>
+        <li>Currículum Vitae actualizado.</li>
+        <li>Quienes no cuenten con título podrán postular a admisión especial acreditando al menos 2 años de experiencia laboral relevante.</li>
+      </ul>
+      <h3 style="margin-top:22px;">Otros requisitos</h3>
+      <ul class="req-list">
+        <li>Acceso estable a internet.</li>
+        <li>Manejo de herramientas computacionales a nivel usuario.</li>
+      </ul>
+      <div class="note">En caso de no alcanzarse el número mínimo de alumnos, la Universidad se reserva el derecho de no dictar el programa, devolviendo íntegramente lo pagado por arancel.</div>
+    </div>
+    <div class="photo" style="background-image:url('{{ A }}/secciones/requisitos.jpg');"></div>
+  </div>
+  {{ pgn() }}
+</div>
+
+{# ═══ SENCE ═══ #}
+{% if institucional.sence and institucional.sence.aplica %}
+<div class="page">
+  {{ topbar() }}
+  <div class="split">
+    <div class="pad">
+      <div class="titlebox titlebox-red" style="margin-bottom:20px;"><h2 style="font-size:19px;">Nuestros Diplomados Cuentan con Cobertura SENCE</h2></div>
+      <p><strong>Nuestros diplomados cuentan con cobertura SENCE,</strong> permitiendo a las empresas financiar capacitación para sus colaboradores.</p>
+      <h3 style="margin-top:18px;">¿Cómo acceder a este beneficio?</h3>
+      <p>Debes contar con un <strong>contrato de trabajo</strong> y conversar con el <strong>área de capacitación de tu empresa</strong> para evaluar el financiamiento vía SENCE.</p>
+      <h3 style="margin-top:18px;">Tramos de cobertura según renta imponible</h3>
+      <table class="sence-tbl">
+        <tr><td>RI menor de 25 UTM</td><td><strong>100% del valor hora</strong></td></tr>
+        <tr><td>RI entre 25 y 50 UTM</td><td><strong>50% del valor hora</strong></td></tr>
+        <tr><td>RI mayor de 50 UTM</td><td><strong>15% del valor hora</strong></td></tr>
+      </table>
+    </div>
+    <div class="photo" style="background-image:url('{{ A }}/secciones/sence.jpg');"></div>
+  </div>
+  {{ pgn() }}
+</div>
+{% endif %}
+
+{# ═══ INFORMACIÓN GENERAL ═══ #}
+<div class="page">
+  {{ topbar() }}
+  {{ banner("Información General", "Todos los programas están certificados académicamente por la Universidad de los Andes.") }}
+  <div class="section">
+    <div class="info-grid">
+      <div class="info-key">Arancel del diplomado:</div>
+      <div class="info-val"><div class="info-price">{{ institucional.arancel.valor }} {{ institucional.arancel.moneda }}</div></div>
+      <div class="info-key">Horario:</div>
+      <div class="info-val">Contenido disponible 24/7 en CANVAS</div>
+      <div class="info-key">Medios de pago:</div>
+      <div class="info-val">WEBPAY (12 cuotas precio contado), Transferencia, Cheque, OC Empresa, Paypal, otros.</div>
+    </div>
+  </div>
+  <div class="fill photo" style="background-image:url('{{ A }}/secciones/info.jpg');"></div>
+  {{ pgn() }}
+</div>
+
+{# ═══ CONTÁCTANOS ═══ #}
+<div class="page">
+  {{ topbar() }}
+  <div class="section">
+    <h2 style="font-size:27px;margin-bottom:22px;">Contáctanos</h2>
+    <div class="contact-item"><div class="c-icon"><img src="{{ A }}/icono-whatsapp.png" alt=""></div>{{ institucional.contacto.telefono or '(+569) 73857985' }}</div>
+    <div class="contact-item"><div class="c-icon">@</div>@uandes_online</div>
+    <div class="contact-item"><div class="c-icon">&#9993;</div>{{ institucional.contacto.email or 'contacto@uandesonline.cl' }}</div>
+    <div class="contact-item"><div class="c-icon">&#8853;</div>www.uandesonline.cl</div>
+    <div class="acred">
+      <img src="{{ A }}/logo-uandes-dark.png" alt="UANDES">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--navy);">UNIVERSIDAD DE LOS ANDES</div>
+        <div style="font-size:11px;color:#666;">ACREDITADA EN TODAS LAS ÁREAS</div>
+        <div class="acred-nivel">NIVEL DE EXCELENCIA · 6 AÑOS</div>
+        <div style="font-size:10.5px;color:#888;line-height:1.5;margin-top:3px;">Gestión Institucional, Docencia de Pregrado y Postgrado, Investigación y Vinculación con el Medio. Hasta diciembre de 2028.</div>
+      </div>
+    </div>
+  </div>
+  <div class="fill photo" style="background-image:url('{{ A }}/secciones/contacto.jpg');"></div>
+  {{ pgn() }}
+</div>
+
+{# ═══ CONTRAPORTADA ═══ #}
+<div class="page">
+  <div class="backcover" style="background-image:url('{{ A }}/patron-geometrico.jpeg');">
+    <img src="{{ A }}/cobranding-horizontal.png" alt="uandes online · Universidad de los Andes">
+  </div>
+</div>
+
+</body>
+</html>

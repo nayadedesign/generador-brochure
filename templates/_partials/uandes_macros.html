@@ -1,0 +1,30 @@
+{# ════════════════════════════════════════════════════════════
+   Macros UANDES Online — usan los ASSETS REALES de la marca
+   (assets/img/uandes/), no recreaciones. Réplica fiel.
+   Tokens: rojo #AF001E · rojo oscuro #75001F · navy #1D222C · off #F3F3F3
+   Tipografía: DM Sans · Página: Carta 216×279mm
+   ════════════════════════════════════════════════════════════ #}
+
+{% set A = "assets/img/uandes" %}
+
+{# Barra superior: wordmark uandes>online (izq) + logo UANDES (der), reales #}
+{% macro topbar() %}
+<div class="topbar">
+  <img class="tb-wm" src="{{ A }}/wordmark-dark.png" alt="uandes online">
+  <img class="tb-logo" src="{{ A }}/logo-uandes-dark.png" alt="Universidad de los Andes">
+</div>
+{% endmacro %}
+
+{# Banner de sección: rojo sólido + patrón geométrico real a la derecha #}
+{% macro banner(titulo, subtitulo="") %}
+<div class="banner">
+  <div class="banner-pat" style="background-image:url('{{ A }}/patron-geometrico.jpeg');"></div>
+  <div class="banner-content">
+    <h2>{{ titulo }}</h2>
+    {% if subtitulo %}<p>{{ subtitulo }}</p>{% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{# Número de página (caja roja, esquina inferior derecha) #}
+{% macro pgn() %}<span class="pgn"></span>{% endmacro %}

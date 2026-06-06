@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "version": "2026",
+    "universidad": "uandes",
+    "tipo": "diplomado",
+    "area": "negocios",
+    "id": "diplomado-marketing-digital-analitica",
+    "fecha_actualizacion": "2026-06",
+    "incluye_docentes": false,
+    "fuente_origen": "input/Diplomado en Marketing Digital y Analitica 2026.docx",
+    "notas": "Contrato de ejemplo para probar el render core (Fase 0)."
+  },
+  "programa": {
+    "nombre": "Diplomado en Marketing Digital y Analítica",
+    "por_que_estudiar": [
+      "Dominarás las herramientas y métricas clave del marketing digital actual.",
+      "Aprenderás a interpretar datos para tomar decisiones de negocio.",
+      "Conectarás analítica, growth y comercio electrónico en una estrategia integral.",
+      "Aplicarás lo aprendido en casos reales del mercado digital."
+    ],
+    "presentacion": {
+      "titulo": "Presentación del diplomado",
+      "descripcion": [
+        "El marketing digital y la analítica de datos se han convertido en el centro de las decisiones de negocio.",
+        "Este diplomado integra estrategia, herramientas y medición para gestionar el ecosistema digital.",
+        "A lo largo del programa se trabajan canales, métricas, inteligencia de negocios y comercio electrónico."
+      ],
+      "resultado_aprendizaje": "Interpretar los componentes del marketing digital y la analítica de datos para diseñar y evaluar estrategias digitales.",
+      "dirigido_a": [
+        "Profesionales de marketing, ventas y negocios que buscan integrar datos a su gestión.",
+        "Emprendedores y responsables de canales digitales que requieren medir y optimizar resultados."
+      ]
+    },
+    "cursos": [
+      {
+        "id": "c01",
+        "orden": 1,
+        "nombre": "Marketing Digital",
+        "bajada_plan_estudio": "Comprende cómo funcionan canales, métricas y herramientas del marketing digital.",
+        "descripcion": [
+          "Fundamentos del marketing en la era digital.",
+          "Canales, audiencias y métricas esenciales."
+        ],
+        "resultado_aprendizaje": "Interpretar componentes de una estrategia de marketing digital.",
+        "imagen": { "prompt": "", "archivo": null, "motor": "gemini-nano-banana", "estado": "pendiente" },
+        "unidades": [
+          { "id": "u01", "orden": 1, "nombre": "Marketing en la era digital", "bajada": "Cómo la tecnología transformó la disciplina." },
+          { "id": "u02", "orden": 2, "nombre": "Canales y audiencias", "bajada": "Identificación y segmentación de públicos." },
+          { "id": "u03", "orden": 3, "nombre": "Contenido y conversión", "bajada": "Del alcance a la acción." },
+          { "id": "u04", "orden": 4, "nombre": "Métricas fundamentales", "bajada": "Qué medir y por qué." },
+          { "id": "u05", "orden": 5, "nombre": "Campañas pagadas", "bajada": "Estructura y optimización." }
+        ]
+      },
+      {
+        "id": "c02",
+        "orden": 2,
+        "nombre": "Analítica Digital & Growth Marketing",
+        "bajada_plan_estudio": "Aplica analítica y experimentación para el crecimiento.",
+        "descripcion": ["Analítica aplicada al crecimiento del negocio."],
+        "resultado_aprendizaje": "Diseñar experimentos y leer datos para impulsar el crecimiento.",
+        "imagen": { "prompt": "", "archivo": null, "motor": "gemini-nano-banana", "estado": "pendiente" },
+        "unidades": [
+          { "id": "u06", "orden": 1, "nombre": "Fundamentos de analítica web", "bajada": "Modelos y eventos." },
+          { "id": "u07", "orden": 2, "nombre": "Embudos y cohortes", "bajada": "Lectura del comportamiento." },
+          { "id": "u08", "orden": 3, "nombre": "Experimentación A/B", "bajada": "Diseño y validación." },
+          { "id": "u09", "orden": 4, "nombre": "Growth loops", "bajada": "Ciclos de crecimiento." },
+          { "id": "u10", "orden": 5, "nombre": "Dashboards", "bajada": "Comunicación de resultados." }
+        ]
+      }
+    ]
+  },
+  "institucional": {
+    "arancel": { "valor": 52, "moneda": "UF" },
+    "contacto": { "telefono": "+56 2 1234 5678", "email": "negocios@uandes.cl" },
+    "sence": { "aplica": true, "codigo": "" },
+    "directora": {
+      "nombre": "",
+      "cargo": "Directora del programa",
+      "palabras": "Te damos la bienvenida a este diplomado..."
+    }
+  },
+  "portada": {
+    "imagen": { "prompt": "", "archivo": null, "motor": "gemini-nano-banana", "estado": "pendiente" }
+  }
+}

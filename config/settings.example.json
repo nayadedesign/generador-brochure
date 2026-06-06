@@ -1,0 +1,24 @@
+{
+  "render": {
+    "motor": "chromium",
+    "_comentario_motor": "Se fija en Fase 2 tras comparar 'chromium' vs 'weasyprint' con una página real."
+  },
+  "imagenes": {
+    "motor": "gemini-nano-banana",
+    "_comentario": "La API key va en config/.env, NUNCA aquí."
+  },
+  "universidades": {
+    "uandes": {
+      "nombre": "Universidad de los Andes",
+      "contacto_por_area": {
+        "negocios": { "telefono": "+56 2 1234 5678", "email": "negocios@uandes.cl" }
+      }
+    },
+    "udep": {
+      "nombre": "Universidad de Piura",
+      "contacto_por_area": {
+        "negocios": { "telefono": "+51 1 000 0000", "email": "negocios@udep.edu.pe" }
+      }
+    }
+  }
+}

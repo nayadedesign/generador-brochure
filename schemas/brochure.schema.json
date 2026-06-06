@@ -1,0 +1,165 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://generador-brochure/schemas/brochure.schema.json",
+  "title": "Contrato de brochure académico",
+  "description": "Contrato único entre la extracción (Word/PDF) y la maquetación (HTML/CSS -> PDF). Es el único punto de unión entre universidades: comparten contenido, no diseño.",
+  "type": "object",
+  "required": ["meta", "programa", "institucional"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["version", "universidad", "tipo", "id", "incluye_docentes"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "description": "Versión de la plantilla, ej. '2026'." },
+        "universidad": { "type": "string", "enum": ["uandes", "udep"] },
+        "tipo": { "type": "string", "enum": ["diplomado", "curso"] },
+        "area": { "type": "string", "description": "Facultad o área, ej. 'negocios'. Determina contacto y reglas variables." },
+        "id": { "type": "string", "description": "Slug único, ej. 'diplomado-marketing-digital-analitica'." },
+        "fecha_actualizacion": { "type": "string", "description": "AAAA-MM." },
+        "incluye_docentes": { "type": "boolean", "description": "Variante con/sin docentes." },
+        "fuente_origen": { "type": "string", "description": "Ruta del Word/PDF del que se extrajo." },
+        "notas": { "type": "string" }
+      }
+    },
+    "programa": {
+      "type": "object",
+      "required": ["nombre", "por_que_estudiar", "presentacion", "cursos"],
+      "additionalProperties": false,
+      "properties": {
+        "nombre": { "type": "string" },
+        "por_que_estudiar": {
+          "type": "array",
+          "description": "Bullets de '¿Por qué estudiar este diplomado?'",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "presentacion": {
+          "type": "object",
+          "required": ["descripcion", "resultado_aprendizaje", "dirigido_a"],
+          "additionalProperties": false,
+          "properties": {
+            "titulo": { "type": "string" },
+            "descripcion": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "resultado_aprendizaje": { "type": "string" },
+            "dirigido_a": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          }
+        },
+        "cursos": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/curso" }
+        }
+      }
+    },
+    "docentes": {
+      "type": "array",
+      "description": "Solo se usa si meta.incluye_docentes es true.",
+      "items": {
+        "type": "object",
+        "required": ["nombre"],
+        "additionalProperties": false,
+        "properties": {
+          "nombre": { "type": "string" },
+          "titulo": { "type": "string" },
+          "bio": { "type": "string" },
+          "foto": { "$ref": "#/definitions/imagen" }
+        }
+      }
+    },
+    "institucional": {
+      "type": "object",
+      "description": "Campos variables institucionales (arancel, contacto, SENCE).",
+      "required": ["arancel"],
+      "additionalProperties": false,
+      "properties": {
+        "arancel": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "valor": { "type": "number" },
+            "moneda": { "type": "string", "default": "UF" }
+          }
+        },
+        "contacto": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "telefono": { "type": "string", "description": "Variable según facultad." },
+            "email": { "type": "string" }
+          }
+        },
+        "sence": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "aplica": { "type": "boolean" },
+            "codigo": { "type": "string" }
+          }
+        },
+        "directora": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nombre": { "type": "string" },
+            "cargo": { "type": "string" },
+            "palabras": { "type": "string" },
+            "foto": { "$ref": "#/definitions/imagen" }
+          }
+        }
+      }
+    },
+    "portada": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "imagen": { "$ref": "#/definitions/imagen" }
+      }
+    }
+  },
+  "definitions": {
+    "curso": {
+      "type": "object",
+      "required": ["orden", "nombre", "unidades"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "orden": { "type": "integer", "minimum": 1 },
+        "nombre": { "type": "string" },
+        "bajada_plan_estudio": { "type": "string" },
+        "descripcion": { "type": "array", "items": { "type": "string" } },
+        "resultado_aprendizaje": { "type": "string" },
+        "imagen": { "$ref": "#/definitions/imagen" },
+        "unidades": {
+          "type": "array",
+          "description": "Entre 5 y 8 unidades por curso.",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["orden", "nombre"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "orden": { "type": "integer", "minimum": 1 },
+              "nombre": { "type": "string" },
+              "bajada": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "imagen": {
+      "type": "object",
+      "description": "Imagen generada por IA o provista. Lleva estado de revisión.",
+      "additionalProperties": false,
+      "properties": {
+        "prompt": { "type": "string", "description": "Prompt usado para generarla." },
+        "archivo": { "type": ["string", "null"], "description": "Ruta relativa en assets/img, null si pendiente." },
+        "motor": { "type": "string", "description": "ej. 'gemini-nano-banana'." },
+        "estado": { "type": "string", "enum": ["pendiente", "aprobada", "rechazada"], "default": "pendiente" }
+      }
+    }
+  }
+}

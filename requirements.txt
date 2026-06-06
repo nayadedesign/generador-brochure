@@ -1,0 +1,18 @@
+# --- Núcleo (instalado en Fase 0) ---
+jinja2>=3.1          # motor de plantillas HTML
+jsonschema>=4.0      # validación del contrato JSON
+python-docx>=1.0     # lectura de Word (.docx)
+pypdf>=4.0           # lectura de PDF
+
+# --- Motores HTML -> PDF (se evalúan en el spike de Fase 2) ---
+# Se decide uno y se deja el otro comentado.
+playwright>=1.40     # motor "chromium" (requiere: playwright install chromium)
+weasyprint>=60       # motor "weasyprint" (macOS: brew install pango cairo gdk-pixbuf libffi)
+
+# --- Imágenes IA (Fase 3) ---
+google-genai>=0.3    # Gemini / Nano Banana
+pillow>=10.0         # manejo de imágenes
+
+# --- App ejecutable (Fase 4) ---
+PySide6>=6.6         # GUI
+pyinstaller>=6.0     # empaquetado .app / .exe
